@@ -97,53 +97,32 @@ async function getRelatedArticles(
   limit = 3
 ): Promise<RelatedArticleCard[]> {
   const supabase = getSupabaseClient();
-  const results: RelatedArticleCard[] = [];
-  const seenIds = new Set<string>([String(currentArticle.id)]);
 
-  if (currentArticle.category) {
-    const { data: sameCategory, error: catError } = await supabase
-      .from("articles")
-      .select("id, slug, title, category, read_time, date, created_at")
-      .eq("category", currentArticle.category)
-      .neq("id", currentArticle.id)
-      .order("created_at", { ascending: false })
-      .limit(limit);
+  const { data, error } = await supabase
+    .from("articles")
+    .select("id, slug, title, category, read_time, date, created_at")
+    .limit(10);
 
-    if (catError) {
-      console.error("Error fetching same-category articles:", catError);
-    }
-
-    for (const item of (sameCategory as RelatedArticleCard[]) ?? []) {
-      const key = String(item.id);
-      if (!seenIds.has(key) && results.length < limit) {
-        seenIds.add(key);
-        results.push(item);
-      }
-    }
+  if (error || !data) {
+    console.error("getRelatedArticles error:", error);
+    return [];
   }
 
-  if (results.length < limit) {
-    const { data: fallbackPosts, error: fallbackError } = await supabase
-      .from("articles")
-      .select("id, slug, title, category, read_time, date, created_at")
-      .neq("id", currentArticle.id)
-      .order("created_at", { ascending: false })
-      .limit(limit + 3);
+  const others = (data as RelatedArticleCard[]).filter(
+    (item) => String(item.id) !== String(currentArticle.id)
+  );
 
-    if (fallbackError) {
-      console.error("Error fetching fallback related articles:", fallbackError);
-    }
+  const sameCat = currentArticle.category
+    ? others.filter(
+        (item) =>
+          (item.category ?? "").trim().toLowerCase() ===
+          currentArticle.category!.trim().toLowerCase()
+      )
+    : [];
 
-    for (const item of (fallbackPosts as RelatedArticleCard[]) ?? []) {
-      const key = String(item.id);
-      if (!seenIds.has(key) && results.length < limit) {
-        seenIds.add(key);
-        results.push(item);
-      }
-    }
-  }
+  const diffCat = others.filter((item) => !sameCat.includes(item));
 
-  return results;
+  return [...sameCat, ...diffCat].slice(0, limit);
 }
 
 export default async function ArticlePage({
