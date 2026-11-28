@@ -100,8 +100,9 @@ async function getRelatedArticles(
 
   const { data, error } = await supabase
     .from("articles")
-    .select("id, slug, title, category, read_time, date, created_at")
-    .limit(10);
+    .select("id, slug, title, category, read_time")
+    .order("id", { ascending: false })
+    .limit(12);
 
   if (error || !data) {
     console.error("getRelatedArticles error:", error);
@@ -112,17 +113,16 @@ async function getRelatedArticles(
     (item) => String(item.id) !== String(currentArticle.id)
   );
 
-  const sameCat = currentArticle.category
+  const currentCat = (currentArticle.category ?? "").trim().toLowerCase();
+  const sameCategory = currentCat
     ? others.filter(
-        (item) =>
-          (item.category ?? "").trim().toLowerCase() ===
-          currentArticle.category!.trim().toLowerCase()
+        (item) => (item.category ?? "").trim().toLowerCase() === currentCat
       )
     : [];
 
-  const diffCat = others.filter((item) => !sameCat.includes(item));
+  const otherCategories = others.filter((item) => !sameCategory.includes(item));
 
-  return [...sameCat, ...diffCat].slice(0, limit);
+  return [...sameCategory, ...otherCategories].slice(0, limit);
 }
 
 export default async function ArticlePage({
