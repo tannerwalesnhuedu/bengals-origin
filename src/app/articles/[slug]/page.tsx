@@ -145,9 +145,6 @@ export default async function ArticlePage({
   return (
     <article className="max-w-3xl mx-auto px-4 py-10">
       {/* Optional back link to all articles / home */}
-      <p className="text-xs text-slate-400 mt-6">
-  Debug — total related found: {relatedArticles.length} | current id: {String(article.id)}
-</p>
       <Link
         href="/"
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 mb-4"
