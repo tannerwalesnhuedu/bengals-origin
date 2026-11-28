@@ -19,7 +19,7 @@ type ArticleRow = {
 
 type RelatedArticleCard = Pick<
   ArticleRow,
-  "id" | "slug" | "title" | "category" | "read_time"
+  "id" | "slug" | "title" | "category" | "read_time" | "date" | "created_at"
 >;
 
 function getSupabaseClient() {
