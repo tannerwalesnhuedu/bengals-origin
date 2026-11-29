@@ -31,6 +31,8 @@ type TocItem = {
   level: 2 | 3;
 };
 
+type SluggerFn = (rawText: string) => string;
+
 function normalizeMarkdownNewlines(markdown: string): string {
   return markdown.replace(/\r\n/g, "\n").replace(/\\n/g, "\n");
 }
@@ -54,7 +56,7 @@ function slugifyHeading(text: string): string {
     .replace(/-+/g, "-");
 }
 
-function createHeadingSlugger() {
+function createHeadingSlugger(): SluggerFn {
   const counts = new Map<string, number>();
 
   return (rawText: string): string => {
@@ -65,9 +67,12 @@ function createHeadingSlugger() {
   };
 }
 
-function extractHeadings(markdown: string, includeH3 = false): TocItem[] {
+function extractHeadings(
+  markdown: string,
+  includeH3 = false,
+  slugger: SluggerFn = createHeadingSlugger()
+): TocItem[] {
   const normalized = normalizeMarkdownNewlines(markdown);
-  const nextSlug = createHeadingSlugger();
   const headings: TocItem[] = [];
   let inCodeBlock = false;
 
@@ -89,14 +94,14 @@ function extractHeadings(markdown: string, includeH3 = false): TocItem[] {
     if (!cleanText) continue;
 
     headings.push({
-      id: nextSlug(cleanText),
+      id: slugger(cleanText),
       text: cleanText,
       level,
     });
   }
 
   return headings;
-} 
+}
 
 function getNodeText(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") {
@@ -193,7 +198,7 @@ async function getRelatedArticles(
 
   const { data, error } = await supabase
     .from("articles")
-    .select("id, slug, title, category, read_time, date, created_at")
+    .select("id, slug, title, category, read_time")
     .order("id", { ascending: false })
     .limit(12);
 
@@ -235,17 +240,14 @@ export default async function ArticlePage({
   const formattedReadTime = formatReadTime(article.read_time);
   const authorName = "Bengals Fan"; // ← Put your name here once
 
-  const markdownContent = article.content ?? "";
-  // Set the second argument to `true` if you also want `###` subheadings in the bar
-  const headings = extractHeadings(markdownContent, false);
+  const markdownContent = normalizeMarkdownNewlines(article.content ?? "");
+  const tocSlugger = createHeadingSlugger();
+  const headings = extractHeadings(markdownContent, false, tocSlugger);
   const renderHeadingId = createHeadingSlugger();
 
   return (
     <article className="max-w-3xl mx-auto px-4 py-10">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 mb-4"
-      >
+      <Link className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 mb-4" href="/">
         <span aria-hidden="true">←</span>
         <span>All Articles</span>
       </Link>
@@ -294,7 +296,7 @@ export default async function ArticlePage({
         </figure>
       ) : null}
 
-      {headings.length > 1 ? (
+      {headings.length > 0 ? (
         <nav
           aria-label="Jump to section"
           className="mt-6 rounded-xl border border-slate-200 bg-slate-50/80 p-4"
@@ -395,10 +397,7 @@ export default async function ArticlePage({
           <p className="text-sm text-slate-600 mt-1 leading-relaxed">
             Founder of Havoc Shift. Lifelong Bengals fan covering AFC North
             matchups, game-day gear, and Cincinnati football from the stands.{" "}
-            <Link
-              href="/about"
-              className="text-[#FB4F14] font-semibold hover:underline"
-            >
+            <Link className="text-[#FB4F14] font-semibold hover:underline" href="/about">
               More about Havoc Shift →
             </Link>
           </p>
@@ -417,10 +416,7 @@ export default async function ArticlePage({
             >
               {article.category ? `More From ${article.category}` : "More Takes"}
             </h2>
-            <Link
-              href="/"
-              className="text-xs font-bold uppercase tracking-wider text-[#FB4F14] hover:underline"
-            >
+            <Link className="text-xs font-bold uppercase tracking-wider text-[#FB4F14] hover:underline" href="/">
               All Takes →
             </Link>
           </div>
@@ -433,11 +429,7 @@ export default async function ArticlePage({
               const relatedReadTime = formatReadTime(related.read_time);
 
               return (
-                <Link
-                  key={String(related.id)}
-                  href={getArticleHref(related)}
-                  className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition-all hover:border-[#FB4F14]/60 hover:shadow-sm"
-                >
+                <Link className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition-all hover:border-[#FB4F14]/60 hover:shadow-sm" href={getArticleHref(related)} key={String(related.id)}>
                   <div>
                     <div className="flex items-center justify-between gap-2 text-[11px] mb-2">
                       <span className="font-extrabold uppercase tracking-wider text-[#FB4F14] truncate">
