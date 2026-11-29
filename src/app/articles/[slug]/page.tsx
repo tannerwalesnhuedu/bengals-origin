@@ -22,7 +22,7 @@ type ArticleRow = {
 
 type RelatedArticleCard = Pick<
   ArticleRow,
-  "id" | "slug" | "title" | "category" | "read_time" | "date" | "created_at"
+  "id" | "slug" | "title" | "category" | "read_time"
 >;
 
 type TocItem = {
@@ -106,7 +106,7 @@ function extractHeadings(
   return headings;
 }
 
-function formatTocLabel(text: string, maxChars = 28): string {
+function formatTocLabel(text: string, maxChars = 26): string {
   const clean = text.trim();
   if (clean.length <= maxChars) return clean;
   return `${clean.slice(0, maxChars).trimEnd()}...`;
@@ -207,7 +207,7 @@ async function getRelatedArticles(
 
   const { data, error } = await supabase
     .from("articles")
-    .select("id, slug, title, category, read_time, date, created_at")
+    .select("id, slug, title, category, read_time")
     .order("id", { ascending: false })
     .limit(12);
 
@@ -328,7 +328,7 @@ export default async function ArticlePage({
             <img
               src={article.image_url}
               alt={article.title}
-              className="w-full rounded-xl object-cover max-h-[460px] shadow-sm"
+              className="w-full rounded-xl object-cover max-h-115 shadow-sm"
             />
             {article.image_credit ? (
               <figcaption className="text-xs text-slate-500 mt-2">
@@ -483,21 +483,20 @@ export default async function ArticlePage({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {relatedArticles.map((related) => {
-                const relatedDate = formatArticleDate(
-                  related.date ?? related.created_at
-                );
                 const relatedReadTime = formatReadTime(related.read_time);
 
                 return (
-                  <Link className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition-all hover:border-[#FB4F14]/60 hover:shadow-sm" href="{getArticleHref(related)}" key="{String(related.id)}">
+                  <Link className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition-all hover:border-[#FB4F14]/60 hover:shadow-sm" href={getArticleHref(related)} key={String(related.id)}>
                     <div>
                       <div className="flex items-center justify-between gap-2 text-[11px] mb-2">
                         <span className="font-extrabold uppercase tracking-wider text-[#FB4F14] truncate">
                           {related.category || "Article"}
                         </span>
-                        <span className="text-slate-400 shrink-0">
-                          {relatedReadTime || relatedDate}
-                        </span>
+                        {relatedReadTime ? (
+                          <span className="text-slate-400 shrink-0">
+                            {relatedReadTime}
+                          </span>
+                        ) : null}
                       </div>
 
                       <h3 className="font-bold text-slate-900 text-sm leading-snug line-clamp-2 group-hover:text-[#FB4F14] transition-colors">
