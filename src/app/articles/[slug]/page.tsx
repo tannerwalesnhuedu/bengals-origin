@@ -286,7 +286,7 @@ export default async function ArticlePage({
       ) : null}
 
       {/* Centered main article column */}
-      <article className="max-w-3xl mx-auto">
+     <article className="max-w-2xl mx-auto">
         <Link className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 mb-4" href="/">
           <span aria-hidden="true">←</span>
           <span>All Articles</span>
