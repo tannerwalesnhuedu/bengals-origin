@@ -319,6 +319,9 @@ export default async function ArticlePage({
       ) : null}
 
       <div className="mt-8 space-y-4 text-slate-800 leading-relaxed">
+        <p className="text-xs text-slate-400 mb-2">
+  Sections found: {headings.length}
+</p>
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{
