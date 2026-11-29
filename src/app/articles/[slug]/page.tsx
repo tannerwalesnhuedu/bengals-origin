@@ -355,7 +355,7 @@ export default async function ArticlePage({
                   title={heading.text}
                   className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:border-[#FB4F14] hover:text-[#FB4F14]"
                 >
-                  {formatTocLabel(heading.text, 24)}
+                  {formatTocLabel(heading.text, 22)}
                 </a>
               ))}
             </div>
