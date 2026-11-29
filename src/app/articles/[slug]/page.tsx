@@ -1,8 +1,11 @@
+import type { ReactNode } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+
+export const dynamic = "force-dynamic";
 
 type ArticleRow = {
   id: string | number;
@@ -22,12 +25,97 @@ type RelatedArticleCard = Pick<
   "id" | "slug" | "title" | "category" | "read_time" | "date" | "created_at"
 >;
 
+type TocItem = {
+  id: string;
+  text: string;
+  level: 2 | 3;
+};
+
+function stripMarkdownInline(raw: string): string {
+  return raw
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[*_`~]+/g, "")
+    .replace(/<[^>]+>/g, "")
+    .trim();
+}
+
+function slugifyHeading(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+}
+
+function createHeadingSlugger() {
+  const counts = new Map<string, number>();
+
+  return (rawText: string): string => {
+    const base = slugifyHeading(stripMarkdownInline(rawText)) || "section";
+    const nextCount = (counts.get(base) ?? 0) + 1;
+    counts.set(base, nextCount);
+    return nextCount === 1 ? base : `${base}-${nextCount}`;
+  };
+}
+
+function extractHeadings(markdown: string, includeH3 = false): TocItem[] {
+  const nextSlug = createHeadingSlugger();
+  const headings: TocItem[] = [];
+  let inCodeBlock = false;
+
+  for (const line of markdown.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith("```")) {
+      inCodeBlock = !inCodeBlock;
+      continue;
+    }
+    if (inCodeBlock) continue;
+
+    const match = trimmed.match(/^(#{2,3})\s+(.+)$/);
+    if (!match) continue;
+
+    const level = match[1].length as 2 | 3;
+    if (level === 3 && !includeH3) continue;
+
+    const cleanText = stripMarkdownInline(match[2]);
+    if (!cleanText) continue;
+
+    headings.push({
+      id: nextSlug(cleanText),
+      text: cleanText,
+      level,
+    });
+  }
+
+  return headings;
+}
+
+function getNodeText(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    return node.map(getNodeText).join("");
+  }
+  if (node && typeof node === "object" && "props" in node) {
+    return getNodeText(
+      (node as { props?: { children?: ReactNode } }).props?.children
+    );
+  }
+  return "";
+}
+
 function getSupabaseClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!url || !key) {
-    throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY");
+    throw new Error(
+      "Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY"
+    );
   }
 
   return createClient(url, key);
@@ -100,7 +188,7 @@ async function getRelatedArticles(
 
   const { data, error } = await supabase
     .from("articles")
-    .select("id, slug, title, category, read_time")
+    .select("id, slug, title, category, read_time, date, created_at")
     .order("id", { ascending: false })
     .limit(12);
 
@@ -142,9 +230,13 @@ export default async function ArticlePage({
   const formattedReadTime = formatReadTime(article.read_time);
   const authorName = "Bengals Fan"; // ← Put your name here once
 
+  const markdownContent = article.content ?? "";
+  // Set the second argument to `true` if you also want `###` subheadings in the bar
+  const headings = extractHeadings(markdownContent, false);
+  const renderHeadingId = createHeadingSlugger();
+
   return (
     <article className="max-w-3xl mx-auto px-4 py-10">
-      {/* Optional back link to all articles / home */}
       <Link
         href="/"
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 mb-4"
@@ -163,10 +255,10 @@ export default async function ArticlePage({
         {article.title}
       </h1>
 
-      {/* 1. TOP BYLINE: Added authorName before the date */}
       <div className="flex flex-wrap items-center gap-3 text-sm text-slate-500 mt-3">
         <span>
-          By <strong className="font-semibold text-slate-800">{authorName}</strong>
+          By{" "}
+          <strong className="font-semibold text-slate-800">{authorName}</strong>
         </span>
         {formattedDate ? (
           <>
@@ -197,15 +289,43 @@ export default async function ArticlePage({
         </figure>
       ) : null}
 
+      {headings.length > 1 ? (
+        <nav
+          aria-label="Jump to section"
+          className="mt-6 rounded-xl border border-slate-200 bg-slate-50/80 p-4"
+        >
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">
+            Jump to Section
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {headings.map((heading) => (
+              <a
+                key={heading.id}
+                href={`#${heading.id}`}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:border-[#FB4F14] hover:text-[#FB4F14]"
+              >
+                {heading.text}
+              </a>
+            ))}
+          </div>
+        </nav>
+      ) : null}
+
       <div className="mt-8 space-y-4 text-slate-800 leading-relaxed">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{
-            h2: ({ children }) => (
-              <h2 className="text-2xl font-extrabold text-slate-900 mt-8 mb-3">
-                {children}
-              </h2>
-            ),
+            h2: ({ children }) => {
+              const id = renderHeadingId(getNodeText(children));
+              return (
+                <h2
+                  id={id}
+                  className="scroll-mt-24 text-2xl font-extrabold text-slate-900 mt-8 mb-3"
+                >
+                  {children}
+                </h2>
+              );
+            },
             h3: ({ children }) => (
               <h3 className="text-xl font-bold text-slate-900 mt-7 mb-2.5">
                 {children}
@@ -252,11 +372,10 @@ export default async function ArticlePage({
             ),
           }}
         >
-          {article.content ?? ""}
+          {markdownContent}
         </ReactMarkdown>
       </div>
 
-      {/* 2. BOTTOM AUTHOR BIO BOX */}
       <div className="mt-12 pt-6 border-t border-slate-200 flex items-start gap-4">
         <div className="h-12 w-12 rounded-full bg-[#FB4F14] text-white font-black flex items-center justify-center shrink-0 text-lg">
           {authorName.charAt(0)}
@@ -269,17 +388,23 @@ export default async function ArticlePage({
             {authorName}
           </h3>
           <p className="text-sm text-slate-600 mt-1 leading-relaxed">
-            Founder of Havoc Shift. Lifelong Bengals fan covering AFC North matchups, game-day gear, and Cincinnati football from the stands.{" "}
-            <Link href="/about" className="text-[#FB4F14] font-semibold hover:underline">
+            Founder of Havoc Shift. Lifelong Bengals fan covering AFC North
+            matchups, game-day gear, and Cincinnati football from the stands.{" "}
+            <Link
+              href="/about"
+              className="text-[#FB4F14] font-semibold hover:underline"
+            >
               More about Havoc Shift →
             </Link>
           </p>
         </div>
       </div>
 
-      {/* 3. RELATED ARTICLES */}
       {relatedArticles.length > 0 ? (
-        <section aria-labelledby="related-articles-heading" className="mt-12 pt-8 border-t border-slate-200">
+        <section
+          aria-labelledby="related-articles-heading"
+          className="mt-12 pt-8 border-t border-slate-200"
+        >
           <div className="flex items-center justify-between gap-4 mb-5">
             <h2
               id="related-articles-heading"
@@ -297,7 +422,9 @@ export default async function ArticlePage({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {relatedArticles.map((related) => {
-              const relatedDate = formatArticleDate(related.date ?? related.created_at);
+              const relatedDate = formatArticleDate(
+                related.date ?? related.created_at
+              );
               const relatedReadTime = formatReadTime(related.read_time);
 
               return (
