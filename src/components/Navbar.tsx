@@ -55,26 +55,38 @@ export default function Navbar() {
             Home
           </Link>
 
-          {/* Categories Dropdown */}
-          <div className="relative">
+          {/* Categories Hover + Click Dropdown */}
+          <div
+            className="relative group"
+            onMouseEnter={() => setOpenDropdown('categories')}
+            onMouseLeave={() => setOpenDropdown((prev) => (prev === 'categories' ? null : prev))}
+          >
             <button
               type="button"
               onClick={() => toggleDropdown('categories')}
               aria-expanded={openDropdown === 'categories'}
-              className="flex items-center gap-1.5 text-sm font-bold text-slate-200 hover:text-[#FB4F14] transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 py-2 text-sm font-bold text-slate-200 group-hover:text-[#FB4F14] hover:text-[#FB4F14] transition-colors cursor-pointer"
             >
               <span>Articles &amp; Beats</span>
               <span
                 className={`text-[10px] transition-transform duration-150 ${
-                  openDropdown === 'categories' ? 'rotate-180 text-[#FB4F14]' : ''
+                  openDropdown === 'categories'
+                    ? 'rotate-180 text-[#FB4F14]'
+                    : 'group-hover:rotate-180 group-hover:text-[#FB4F14]'
                 }`}
               >
                 ▼
               </span>
             </button>
 
-            {openDropdown === 'categories' && (
-              <div className="absolute left-0 mt-3 w-72 bg-[#111827] border border-slate-700/80 rounded-xl shadow-2xl py-2 z-50">
+            <div
+              className={`absolute left-0 top-full pt-1 w-72 z-50 transition-all duration-150 ${
+                openDropdown === 'categories'
+                  ? 'opacity-100 visible translate-y-0'
+                  : 'opacity-0 invisible -translate-y-1 md:group-hover:opacity-100 md:group-hover:visible md:group-hover:translate-y-0'
+              }`}
+            >
+              <div className="bg-[#111827] border border-slate-700/80 rounded-xl shadow-2xl py-2">
                 <div className="px-4 py-1.5 border-b border-slate-800">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                     Coverage Sections
@@ -86,16 +98,16 @@ export default function Navbar() {
                     key={cat.name}
                     href={cat.href}
                     onClick={() => setOpenDropdown(null)}
-                    className="block px-4 py-2.5 hover:bg-slate-800/80 transition-colors group"
+                    className="block px-4 py-2.5 hover:bg-slate-800/80 transition-colors group/item"
                   >
-                    <p className="text-xs font-bold text-white group-hover:text-[#FB4F14] transition-colors">
+                    <p className="text-xs font-bold text-white group-hover/item:text-[#FB4F14] transition-colors">
                       {cat.name}
                     </p>
                     <p className="text-[11px] text-slate-400 mt-0.5">{cat.desc}</p>
                   </Link>
                 ))}
               </div>
-            )}
+            </div>
           </div>
 
           <Link
@@ -112,26 +124,38 @@ export default function Navbar() {
             Contact
           </Link>
 
-          {/* Policies & Info Dropdown */}
-          <div className="relative">
+          {/* Policies & Info Hover + Click Dropdown */}
+          <div
+            className="relative group"
+            onMouseEnter={() => setOpenDropdown('policies')}
+            onMouseLeave={() => setOpenDropdown((prev) => (prev === 'policies' ? null : prev))}
+          >
             <button
               type="button"
               onClick={() => toggleDropdown('policies')}
               aria-expanded={openDropdown === 'policies'}
-              className="flex items-center gap-1.5 text-sm font-bold text-slate-200 hover:text-[#FB4F14] transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 py-2 text-sm font-bold text-slate-200 group-hover:text-[#FB4F14] hover:text-[#FB4F14] transition-colors cursor-pointer"
             >
               <span>Policies</span>
               <span
                 className={`text-[10px] transition-transform duration-150 ${
-                  openDropdown === 'policies' ? 'rotate-180 text-[#FB4F14]' : ''
+                  openDropdown === 'policies'
+                    ? 'rotate-180 text-[#FB4F14]'
+                    : 'group-hover:rotate-180 group-hover:text-[#FB4F14]'
                 }`}
               >
                 ▼
               </span>
             </button>
 
-            {openDropdown === 'policies' && (
-              <div className="absolute right-0 mt-3 w-56 bg-[#111827] border border-slate-700/80 rounded-xl shadow-2xl py-2 z-50">
+            <div
+              className={`absolute right-0 top-full pt-1 w-56 z-50 transition-all duration-150 ${
+                openDropdown === 'policies'
+                  ? 'opacity-100 visible translate-y-0'
+                  : 'opacity-0 invisible -translate-y-1 md:group-hover:opacity-100 md:group-hover:visible md:group-hover:translate-y-0'
+              }`}
+            >
+              <div className="bg-[#111827] border border-slate-700/80 rounded-xl shadow-2xl py-2">
                 <div className="px-3.5 py-1.5 border-b border-slate-800">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                     Transparency &amp; Legal
@@ -162,7 +186,7 @@ export default function Navbar() {
                   Terms of Service
                 </Link>
               </div>
-            )}
+            </div>
           </div>
         </nav>
 
