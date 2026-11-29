@@ -243,9 +243,12 @@ export default async function ArticlePage({
   const formattedReadTime = formatReadTime(article.read_time);
   const authorName = "Bengals Fan"; // ← Put your name here once
 
-  const markdownContent = normalizeMarkdownNewlines(article.content ?? "");
+const markdownContent = normalizeMarkdownNewlines(article.content ?? "").replace(
+    /([^\n])\s+(#{2,3}\s+)/g,
+    "$1\n$2"
+  );
   const tocSlugger = createHeadingSlugger();
-  const headings = extractHeadings(markdownContent, false, tocSlugger);
+  const headings = extractHeadings(markdownContent, true, tocSlugger);
   const renderHeadingId = createHeadingSlugger();
 
   return (
