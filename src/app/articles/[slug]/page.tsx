@@ -261,11 +261,11 @@ export default async function ArticlePage({
     <div className="relative py-10 px-4">
       {/* Fixed sleek Jump to Section box on wide desktop screens */}
       {headings.length > 0 ? (
-        <aside className="hidden xl:block fixed right-4 top-28 z-30 w-48">
-          <nav
-            aria-label="Jump to section"
-            className="rounded-xl border border-slate-200 bg-white/95 p-3.5 shadow-sm backdrop-blur-xs"
-          >
+       <aside className="hidden lg:block fixed right-4 top-28 z-30 w-48">
+         <nav
+  aria-label="Jump to section"
+  className="lg:hidden mt-6 rounded-xl border border-slate-200 bg-slate-50/90 p-3.5"
+>
             <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">
               Jump to Section
             </p>
