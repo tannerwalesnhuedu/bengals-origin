@@ -201,7 +201,7 @@ async function getRelatedArticles(
 
   const { data, error } = await supabase
     .from("articles")
-    .select("id, slug, title, category, read_time")
+    .select("id, slug, title, category, read_time, date, created_at")
     .order("id", { ascending: false })
     .limit(12);
 
@@ -241,9 +241,9 @@ export default async function ArticlePage({
   const relatedArticles = await getRelatedArticles(article, 3);
   const formattedDate = formatArticleDate(article.date ?? article.created_at);
   const formattedReadTime = formatReadTime(article.read_time);
-  const authorName = "Bengals Fan"; // ← Put your name here once
+  const authorName = "Bengals Fan";
 
-const markdownContent = normalizeMarkdownNewlines(article.content ?? "").replace(
+  const markdownContent = normalizeMarkdownNewlines(article.content ?? "").replace(
     /([^\n])\s+(#{2,3}\s+)/g,
     "$1\n$2"
   );
@@ -252,229 +252,269 @@ const markdownContent = normalizeMarkdownNewlines(article.content ?? "").replace
   const renderHeadingId = createHeadingSlugger();
 
   return (
-    <article className="max-w-3xl mx-auto px-4 py-10">
-      <Link className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 mb-4" href="/">
-        <span aria-hidden="true">←</span>
-        <span>All Articles</span>
-      </Link>
+    <div className="max-w-6xl mx-auto px-4 py-10">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px] gap-10 items-start">
+        <article className="min-w-0">
+          <Link className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 mb-4" href="/">
+            <span aria-hidden="true">←</span>
+            <span>All Articles</span>
+          </Link>
 
-      {article.category ? (
-        <span className="block text-xs font-extrabold uppercase tracking-wider text-[#FB4F14] mb-2">
-          {article.category}
-        </span>
-      ) : null}
-
-      <h1 className="text-3xl sm:text-4xl font-black text-slate-900">
-        {article.title}
-      </h1>
-
-      <div className="flex flex-wrap items-center gap-3 text-sm text-slate-500 mt-3">
-        <span>
-          By{" "}
-          <strong className="font-semibold text-slate-800">{authorName}</strong>
-        </span>
-        {formattedDate ? (
-          <>
-            <span>•</span>
-            <span>{formattedDate}</span>
-          </>
-        ) : null}
-        {formattedReadTime ? (
-          <>
-            <span>•</span>
-            <span>{formattedReadTime}</span>
-          </>
-        ) : null}
-      </div>
-
-      {article.image_url ? (
-        <figure className="mt-6">
-          <img
-            src={article.image_url}
-            alt={article.title}
-            className="w-full rounded-xl object-cover max-h-[460px]"
-          />
-          {article.image_credit ? (
-            <figcaption className="text-xs text-slate-500 mt-2">
-              {article.image_credit}
-            </figcaption>
+          {article.category ? (
+            <span className="block text-xs font-extrabold uppercase tracking-wider text-[#FB4F14] mb-2">
+              {article.category}
+            </span>
           ) : null}
-        </figure>
-      ) : null}
 
-      {headings.length > 0 ? (
-        <nav
-          aria-label="Jump to section"
-          className="mt-6 rounded-xl border border-slate-200 bg-slate-50/80 p-4"
-        >
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">
-            Jump to Section
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {headings.map((heading) => (
-              <a
-                key={heading.id}
-                href={`#${heading.id}`}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:border-[#FB4F14] hover:text-[#FB4F14]"
-              >
-                {heading.text}
-              </a>
-            ))}
+          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            {article.title}
+          </h1>
+
+          <div className="flex flex-wrap items-center gap-3 text-sm text-slate-500 mt-3 pb-6 border-b border-slate-200">
+            <span>
+              By{" "}
+              <strong className="font-semibold text-slate-800">
+                {authorName}
+              </strong>
+            </span>
+            {formattedDate ? (
+              <>
+                <span>•</span>
+                <span>{formattedDate}</span>
+              </>
+            ) : null}
+            {formattedReadTime ? (
+              <>
+                <span>•</span>
+                <span>{formattedReadTime}</span>
+              </>
+            ) : null}
           </div>
-        </nav>
-      ) : null}
 
-      <div className="mt-8 space-y-4 text-slate-800 leading-relaxed">
-        <p className="text-xs text-slate-400 mb-2">
-  Sections found: {headings.length}
-</p>
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
-          components={{
-         h2: ({ children }) => {
-              const id = renderHeadingId(getNodeText(children));
-              return (
-                <h2
-                  id={id}
-                  className="scroll-mt-24 text-2xl font-extrabold text-slate-900 mt-8 mb-3"
-                >
-                  {children}
-                </h2>
-              );
-            },
-            h3: ({ children }) => {
-              const id = renderHeadingId(getNodeText(children));
-              return (
-                <h3
-                  id={id}
-                  className="scroll-mt-24 text-xl font-bold text-slate-900 mt-7 mb-2.5"
-                >
-                  {children}
-                </h3>
-              );
-            },
-            p: ({ children }) => <p className="mb-4 leading-7">{children}</p>,
-            ul: ({ children }) => (
-              <ul className="list-disc pl-6 my-4 space-y-1.5">{children}</ul>
-            ),
-            ol: ({ children }) => (
-              <ol className="list-decimal pl-6 my-4 space-y-1.5">{children}</ol>
-            ),
-            blockquote: ({ children }) => (
-              <blockquote className="border-l-4 border-[#FB4F14] pl-4 italic text-slate-600 my-5">
-                {children}
-              </blockquote>
-            ),
-            img: ({ src, alt }) => (
+          {article.image_url ? (
+            <figure className="mt-6">
               <img
-                src={src ?? ""}
-                alt={alt ?? "Article image"}
-                className="w-full rounded-xl my-6"
+                src={article.image_url}
+                alt={article.title}
+                className="w-full rounded-xl object-cover max-h-[460px] shadow-sm"
               />
-            ),
-            table: ({ children }) => (
-              <div className="overflow-x-auto my-6 rounded-xl border border-slate-200">
-                <table className="w-full border-collapse text-left text-sm">
-                  {children}
-                </table>
-              </div>
-            ),
-            thead: ({ children }) => (
-              <thead className="bg-slate-100 text-slate-900 font-bold border-b border-slate-200">
-                {children}
-              </thead>
-            ),
-            th: ({ children }) => (
-              <th className="px-4 py-2.5 whitespace-nowrap">{children}</th>
-            ),
-            td: ({ children }) => (
-              <td className="px-4 py-2.5 border-t border-slate-200">
-                {children}
-              </td>
-            ),
-          }}
-        >
-          {markdownContent}
-        </ReactMarkdown>
-      </div>
+              {article.image_credit ? (
+                <figcaption className="text-xs text-slate-500 mt-2">
+                  {article.image_credit}
+                </figcaption>
+              ) : null}
+            </figure>
+          ) : null}
 
-      <div className="mt-12 pt-6 border-t border-slate-200 flex items-start gap-4">
-        <div className="h-12 w-12 rounded-full bg-[#FB4F14] text-white font-black flex items-center justify-center shrink-0 text-lg">
-          {authorName.charAt(0)}
-        </div>
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Written By
-          </p>
-          <h3 className="text-base font-extrabold text-slate-900">
-            {authorName}
-          </h3>
-          <p className="text-sm text-slate-600 mt-1 leading-relaxed">
-            Founder of Havoc Shift. Lifelong Bengals fan covering AFC North
-            matchups, game-day gear, and Cincinnati football from the stands.{" "}
-            <Link className="text-[#FB4F14] font-semibold hover:underline" href="/about">
-              More about Havoc Shift →
-            </Link>
-          </p>
-        </div>
-      </div>
-
-      {relatedArticles.length > 0 ? (
-        <section
-          aria-labelledby="related-articles-heading"
-          className="mt-12 pt-8 border-t border-slate-200"
-        >
-          <div className="flex items-center justify-between gap-4 mb-5">
-            <h2
-              id="related-articles-heading"
-              className="text-xs font-extrabold uppercase tracking-wider text-slate-900"
+          {/* Mobile / Tablet Jump to Section box */}
+          {headings.length > 0 ? (
+            <nav
+              aria-label="Jump to section"
+              className="lg:hidden mt-6 rounded-xl border border-slate-200 bg-slate-50/90 p-4 shadow-xs"
             >
-              {article.category ? `More From ${article.category}` : "More Takes"}
-            </h2>
-            <Link className="text-xs font-bold uppercase tracking-wider text-[#FB4F14] hover:underline" href="/">
-              All Takes →
-            </Link>
-          </div>
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">
+                Jump to Section
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {headings.map((heading) => (
+                  <a
+                    key={heading.id}
+                    href={`#${heading.id}`}
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:border-[#FB4F14] hover:text-[#FB4F14]"
+                  >
+                    {heading.text}
+                  </a>
+                ))}
+              </div>
+            </nav>
+          ) : null}
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {relatedArticles.map((related) => {
-              const relatedDate = formatArticleDate(
-                related.date ?? related.created_at
-              );
-              const relatedReadTime = formatReadTime(related.read_time);
-
-              return (
-                <Link className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition-all hover:border-[#FB4F14]/60 hover:shadow-sm" href={getArticleHref(related)} key={String(related.id)}>
-                  <div>
-                    <div className="flex items-center justify-between gap-2 text-[11px] mb-2">
-                      <span className="font-extrabold uppercase tracking-wider text-[#FB4F14] truncate">
-                        {related.category || "Article"}
-                      </span>
-                      <span className="text-slate-400 shrink-0">
-                        {relatedReadTime || relatedDate}
-                      </span>
-                    </div>
-
-                    <h3 className="font-bold text-slate-900 text-sm leading-snug line-clamp-2 group-hover:text-[#FB4F14] transition-colors">
-                      {related.title}
-                    </h3>
-                  </div>
-
-                  <div className="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#FB4F14]">
-                    <span>Read Take</span>
-                    <span
-                      aria-hidden="true"
-                      className="transition-transform group-hover:translate-x-1"
+          <div className="mt-8 space-y-4 text-slate-800 leading-relaxed">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                h2: ({ children }) => {
+                  const id = renderHeadingId(getNodeText(children));
+                  return (
+                    <h2
+                      id={id}
+                      className="scroll-mt-24 text-2xl font-extrabold text-slate-900 mt-9 mb-3"
                     >
-                      →
-                    </span>
+                      {children}
+                    </h2>
+                  );
+                },
+                h3: ({ children }) => {
+                  const id = renderHeadingId(getNodeText(children));
+                  return (
+                    <h3
+                      id={id}
+                      className="scroll-mt-24 text-xl font-extrabold text-slate-900 mt-8 mb-2.5"
+                    >
+                      {children}
+                    </h3>
+                  );
+                },
+                p: ({ children }) => (
+                  <p className="mb-4 leading-7 text-[17px] text-slate-700">
+                    {children}
+                  </p>
+                ),
+                ul: ({ children }) => (
+                  <ul className="list-disc pl-6 my-4 space-y-1.5 text-slate-700">
+                    {children}
+                  </ul>
+                ),
+                ol: ({ children }) => (
+                  <ol className="list-decimal pl-6 my-4 space-y-1.5 text-slate-700">
+                    {children}
+                  </ol>
+                ),
+                blockquote: ({ children }) => (
+                  <blockquote className="border-l-4 border-[#FB4F14] pl-4 italic text-slate-600 my-5">
+                    {children}
+                  </blockquote>
+                ),
+                img: ({ src, alt }) => (
+                  <img
+                    src={src ?? ""}
+                    alt={alt ?? "Article image"}
+                    className="w-full rounded-xl my-6"
+                  />
+                ),
+                table: ({ children }) => (
+                  <div className="overflow-x-auto my-6 rounded-xl border border-slate-200">
+                    <table className="w-full border-collapse text-left text-sm">
+                      {children}
+                    </table>
                   </div>
-                </Link>
-              );
-            })}
+                ),
+                thead: ({ children }) => (
+                  <thead className="bg-slate-100 text-slate-900 font-bold border-b border-slate-200">
+                    {children}
+                  </thead>
+                ),
+                th: ({ children }) => (
+                  <th className="px-4 py-2.5 whitespace-nowrap">{children}</th>
+                ),
+                td: ({ children }) => (
+                  <td className="px-4 py-2.5 border-t border-slate-200">
+                    {children}
+                  </td>
+                ),
+              }}
+            >
+              {markdownContent}
+            </ReactMarkdown>
           </div>
-        </section>
-      ) : null}
-    </article>
+
+          <div className="mt-12 p-6 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-start gap-4">
+            <div className="h-12 w-12 rounded-full bg-[#FB4F14] text-white font-black flex items-center justify-center shrink-0 text-lg shadow-xs">
+              {authorName.charAt(0)}
+            </div>
+            <div>
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                Written By
+              </p>
+              <h3 className="text-base font-extrabold text-slate-900">
+                {authorName}
+              </h3>
+              <p className="text-sm text-slate-600 mt-1 leading-relaxed">
+                Founder of Havoc Shift. Lifelong Bengals fan covering AFC North
+                matchups, game-day gear, and Cincinnati football from the
+                stands.{" "}
+                <Link className="text-[#FB4F14] font-semibold hover:underline" href="/about">
+                  More about Havoc Shift →
+                </Link>
+              </p>
+            </div>
+          </div>
+
+          {relatedArticles.length > 0 ? (
+            <section
+              aria-labelledby="related-articles-heading"
+              className="mt-12 pt-8 border-t border-slate-200"
+            >
+              <div className="flex items-center justify-between gap-4 mb-5">
+                <h2
+                  id="related-articles-heading"
+                  className="text-xs font-extrabold uppercase tracking-wider text-slate-900"
+                >
+                  {article.category
+                    ? `More From ${article.category}`
+                    : "More Takes"}
+                </h2>
+                <Link className="text-xs font-bold uppercase tracking-wider text-[#FB4F14] hover:underline" href="/">
+                  All Takes →
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {relatedArticles.map((related) => {
+                  const relatedDate = formatArticleDate(
+                    related.date ?? related.created_at
+                  );
+                  const relatedReadTime = formatReadTime(related.read_time);
+
+                  return (
+                    <Link className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition-all hover:border-[#FB4F14]/60 hover:shadow-sm" href={getArticleHref(related)} key={String(related.id)}>
+                      <div>
+                        <div className="flex items-center justify-between gap-2 text-[11px] mb-2">
+                          <span className="font-extrabold uppercase tracking-wider text-[#FB4F14] truncate">
+                            {related.category || "Article"}
+                          </span>
+                          <span className="text-slate-400 shrink-0">
+                            {relatedReadTime || relatedDate}
+                          </span>
+                        </div>
+
+                        <h3 className="font-bold text-slate-900 text-sm leading-snug line-clamp-2 group-hover:text-[#FB4F14] transition-colors">
+                          {related.title}
+                        </h3>
+                      </div>
+
+                      <div className="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#FB4F14]">
+                        <span>Read Take</span>
+                        <span
+                          aria-hidden="true"
+                          className="transition-transform group-hover:translate-x-1"
+                        >
+                          →
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
+        </article>
+
+        {/* Desktop Sticky Jump to Section rail */}
+        {headings.length > 0 ? (
+          <aside className="hidden lg:block lg:sticky lg:top-24">
+            <nav
+              aria-label="Jump to section"
+              className="rounded-xl border border-slate-200 bg-slate-50/90 p-4 shadow-xs"
+            >
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-3">
+                Jump to Section
+              </p>
+              <div className="flex flex-col gap-1.5">
+                {headings.map((heading) => (
+                  <a
+                    key={heading.id}
+                    href={`#${heading.id}`}
+                    className="rounded-lg border border-transparent px-3 py-2 text-xs font-bold text-slate-700 transition-colors hover:border-slate-200 hover:bg-white hover:text-[#FB4F14]"
+                  >
+                    {heading.text}
+                  </a>
+                ))}
+              </div>
+            </nav>
+          </aside>
+        ) : null}
+      </div>
+    </div>
   );
 }
