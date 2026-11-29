@@ -260,12 +260,13 @@ export default async function ArticlePage({
   return (
     <div className="relative py-10 px-4">
       {/* Fixed sleek Jump to Section box on wide desktop screens */}
+      {/* Fixed sleek Jump to Section box on wide desktop screens */}
       {headings.length > 0 ? (
-       <aside className="hidden lg:block fixed right-4 top-28 z-30 w-48">
-         <nav
-  aria-label="Jump to section"
-  className="lg:hidden mt-6 rounded-xl border border-slate-200 bg-slate-50/90 p-3.5"
->
+        <aside className="hidden lg:block fixed right-4 top-28 z-30 w-48">
+          <nav
+            aria-label="Jump to section"
+            className="rounded-xl border border-slate-200 bg-white/95 p-3.5 shadow-sm backdrop-blur-xs"
+          >
             <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">
               Jump to Section
             </p>
@@ -277,7 +278,7 @@ export default async function ArticlePage({
                   title={heading.text}
                   className="rounded-md px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#FB4F14]"
                 >
-                  formatTocLabel(heading.text, 22)
+                  {formatTocLabel(heading.text, 22)}
                 </a>
               ))}
             </div>
