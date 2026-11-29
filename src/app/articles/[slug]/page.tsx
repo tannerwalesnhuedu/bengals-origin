@@ -331,7 +331,7 @@ const markdownContent = normalizeMarkdownNewlines(article.content ?? "").replace
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{
-            h2: ({ children }) => {
+         h2: ({ children }) => {
               const id = renderHeadingId(getNodeText(children));
               return (
                 <h2
@@ -342,11 +342,17 @@ const markdownContent = normalizeMarkdownNewlines(article.content ?? "").replace
                 </h2>
               );
             },
-            h3: ({ children }) => (
-              <h3 className="text-xl font-bold text-slate-900 mt-7 mb-2.5">
-                {children}
-              </h3>
-            ),
+            h3: ({ children }) => {
+              const id = renderHeadingId(getNodeText(children));
+              return (
+                <h3
+                  id={id}
+                  className="scroll-mt-24 text-xl font-bold text-slate-900 mt-7 mb-2.5"
+                >
+                  {children}
+                </h3>
+              );
+            },
             p: ({ children }) => <p className="mb-4 leading-7">{children}</p>,
             ul: ({ children }) => (
               <ul className="list-disc pl-6 my-4 space-y-1.5">{children}</ul>
