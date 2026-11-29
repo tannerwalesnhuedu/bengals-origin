@@ -31,6 +31,10 @@ type TocItem = {
   level: 2 | 3;
 };
 
+function normalizeMarkdownNewlines(markdown: string): string {
+  return markdown.replace(/\r\n/g, "\n").replace(/\\n/g, "\n");
+}
+
 function stripMarkdownInline(raw: string): string {
   return raw
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
@@ -62,11 +66,12 @@ function createHeadingSlugger() {
 }
 
 function extractHeadings(markdown: string, includeH3 = false): TocItem[] {
+  const normalized = normalizeMarkdownNewlines(markdown);
   const nextSlug = createHeadingSlugger();
   const headings: TocItem[] = [];
   let inCodeBlock = false;
 
-  for (const line of markdown.split(/\r?\n/)) {
+  for (const line of normalized.split("\n")) {
     const trimmed = line.trim();
     if (trimmed.startsWith("```")) {
       inCodeBlock = !inCodeBlock;
@@ -91,7 +96,7 @@ function extractHeadings(markdown: string, includeH3 = false): TocItem[] {
   }
 
   return headings;
-}
+} 
 
 function getNodeText(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") {
