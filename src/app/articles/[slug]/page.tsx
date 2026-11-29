@@ -69,10 +69,13 @@ function createHeadingSlugger(): SluggerFn {
 
 function extractHeadings(
   markdown: string,
-  includeH3 = false,
+  includeH3 = true,
   slugger: SluggerFn = createHeadingSlugger()
 ): TocItem[] {
-  const normalized = normalizeMarkdownNewlines(markdown);
+  const normalized = normalizeMarkdownNewlines(markdown).replace(
+    /([^\n])\s+(#{2,3}\s+)/g,
+    "$1\n$2"
+  );
   const headings: TocItem[] = [];
   let inCodeBlock = false;
 
