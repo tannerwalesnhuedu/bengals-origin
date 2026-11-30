@@ -127,14 +127,14 @@ export default function ManageArticlesPage() {
                 <p className="text-xs text-slate-400 line-clamp-1">{article.excerpt || article.content}</p>
               </div>
 
-              <div className="flex items-center gap-2 self-end sm:self-center">
-                <Link 
-                 href={`/${article.slug}`}
-                  target="_blank"
-                  className="px-3.5 py-2 text-xs font-bold bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-200 rounded-xl transition-colors"
-                >
-                  View
-                </Link>
+            <div className="flex items-center gap-2 self-end sm:self-center">
+  <Link
+    href={`/articles/${article.slug}`}
+    target="_blank"
+    className="px-3.5 py-2 text-xs font-bold bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-200 rounded-xl transition-colors"
+  >
+    View
+  </Link>
 
               <Link 
   href={`/admin/write?id=${article.id}`}
