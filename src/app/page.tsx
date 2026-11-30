@@ -21,8 +21,7 @@ const CATEGORIES = [
   'Bengals Jungle',
   'Around the NFL',
   'AFC North',
-  'Fan Gear',
-  'The Fan Lounge',
+  'Fan Gear'
 ] as const;
 
 function formatDate(dateString: string) {

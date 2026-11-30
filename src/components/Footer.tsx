@@ -44,11 +44,6 @@ export default function Footer() {
                   Fan Gear
                 </Link>
               </li>
-              <li>
-                <Link href="/?category=The%20Fan%20Lounge#latest-takes" className="hover:text-[#FB4F14] transition-colors">
-                  The Fan Lounge
-                </Link>
-              </li>
             </ul>
           </div>
 
