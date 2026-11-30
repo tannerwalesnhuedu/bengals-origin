@@ -60,12 +60,12 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/about" className="hover:text-[#FB4F14] transition-colors">
-                  About Havoc Shift
+                  About 
                 </Link>
               </li>
               <li>
                 <Link href="/contact" className="hover:text-[#FB4F14] transition-colors">
-                  Contact &amp; Tips
+                  Contact Us
                 </Link>
               </li>
             </ul>
