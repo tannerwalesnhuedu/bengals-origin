@@ -48,9 +48,6 @@ export default function AboutPage() {
             <li>
               <strong className="text-slate-900">Fan Gear:</strong> Practical buying guides, jersey comparisons, and cold-weather stadium tips so you don&apos;t waste money on the wrong gear.
             </li>
-            <li>
-              <strong className="text-slate-900">The Fan Lounge:</strong> Unfiltered takes, tailgate culture, and the debates every football fan is having.
-            </li>
           </ul>
         </div>
 
