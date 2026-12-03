@@ -256,6 +256,7 @@ export default async function ArticlePage({
   const tocSlugger = createHeadingSlugger();
   const headings = extractHeadings(markdownContent, true, tocSlugger);
   const renderHeadingId = createHeadingSlugger();
+  const resolvedSlug = article.slug?.trim() || String(article.id);
 
   return (
     <div className="relative py-10 px-4">
@@ -440,6 +441,22 @@ export default async function ArticlePage({
           >
             {markdownContent}
           </ReactMarkdown>
+          <div className="mt-10 pt-6 border-t border-slate-200 flex items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+              Research &amp; Fact-Checking
+            </p>
+            <p className="text-sm text-slate-600 mt-0.5">
+              View the stats, links, and references used in this breakdown.
+            </p>
+          </div>
+          <Link
+            href={`/sources?slug=${encodeURIComponent(resolvedSlug)}`}
+            className="shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#FB4F14] transition-colors hover:border-[#FB4F14] hover:bg-slate-50"
+          >
+            View Sources →
+          </Link>
+        </div>
         </div>
 
         <div className="mt-12 p-6 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-start gap-4">
