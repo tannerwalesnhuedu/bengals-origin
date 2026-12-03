@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://havocshift.com";
+  const baseUrl = "https://www.havocshift.com";
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -64,7 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const { data: articles, error } = await supabase
     .from("articles")
-    .select("slug, date, created_at");
+    .select("slug, id, created_at");
 
   if (error || !articles) {
     console.error("Error fetching articles for sitemap:", error);
@@ -72,21 +72,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const articleRoutes: MetadataRoute.Sitemap = articles
-    .filter((article) => Boolean(article.slug?.trim()))
     .map((article) => {
-      const rawDate = article.date || article.created_at;
-      const parsedDate = rawDate ? new Date(rawDate) : new Date();
+      const slugOrId = article.slug?.trim() || String(article.id ?? "").trim();
+      if (!slugOrId) return null;
+
+      const parsedDate = article.created_at
+        ? new Date(article.created_at)
+        : new Date();
       const lastModified = Number.isNaN(parsedDate.getTime())
         ? new Date()
         : parsedDate;
 
       return {
-        url: `${baseUrl}/articles/${encodeURIComponent(article.slug!.trim())}`,
+        url: `${baseUrl}/articles/${encodeURIComponent(slugOrId)}`,
         lastModified,
         changeFrequency: "weekly",
         priority: 0.9,
       };
-    });
+    })
+    .filter((route): route is NonNullable<typeof route> => route !== null);
 
   return [...staticRoutes, ...articleRoutes];
 }
