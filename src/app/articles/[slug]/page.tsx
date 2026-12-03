@@ -443,24 +443,38 @@ export default async function ArticlePage({
             {markdownContent}
           </ReactMarkdown>
 
-          {article.affiliate_url && (
-  <div className="my-6 rounded-xl border border-orange-500/30 bg-zinc-900/80 p-5">
-    <p className="text-xs font-semibold uppercase tracking-wider text-orange-400">
-      Featured Gear
-    </p>
-    <p className="mt-1 text-sm text-zinc-300">
-      Check current sizing, availability, and pricing for the gear mentioned in this guide.
-    </p>
-    <a
-      href={article.affiliate_url}
-      target="_blank"
-      rel="noopener noreferrer sponsored"
-      className="mt-4 inline-flex items-center rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-black transition hover:bg-orange-400"
-    >
-      Check Price &amp; Sizing →
-    </a>
-  </div>
-)}
+          {article.affiliate_url ? (
+            <div className="my-8 rounded-2xl border border-[#FB4F14]/30 bg-orange-50/40 p-5 sm:p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#FB4F14]">
+                    Featured Fan Gear
+                  </span>
+                  <h3 className="mt-1 text-base font-extrabold text-slate-900">
+                    Check Current Sizing &amp; Availability
+                  </h3>
+                  <p className="mt-1 text-sm text-slate-600">
+                    Compare official Bengals jersey tiers, colors, and game-day stock.
+                  </p>
+                </div>
+                <a
+                  href={article.affiliate_url}
+                  target="_blank"
+                  rel="noopener noreferrer sponsored"
+                  className="shrink-0 inline-flex items-center justify-center rounded-xl bg-[#FB4F14] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white transition-colors hover:bg-[#e0430c]"
+                >
+                  Shop Gear →
+                </a>
+              </div>
+              <p className="mt-3 pt-3 border-t border-orange-200/60 text-[11px] text-slate-500">
+                Disclosure: Havoc Shift may earn a commission at no extra cost to you if you buy through this link.{" "}
+                <Link href="/affiliate-disclosure" className="underline hover:text-slate-700">
+                  Learn more
+                </Link>
+                .
+              </p>
+            </div>
+          ) : null}
 
           <div className="mt-10 pt-6 border-t border-slate-200 flex items-center justify-between gap-4">
           <div>
