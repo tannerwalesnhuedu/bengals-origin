@@ -18,6 +18,7 @@ type ArticleRow = {
   date?: string | null;
   created_at?: string | null;
   content?: string | null;
+  affiliate_url?: string | null;
 };
 
 type RelatedArticleCard = Pick<
@@ -441,6 +442,26 @@ export default async function ArticlePage({
           >
             {markdownContent}
           </ReactMarkdown>
+
+          {article.affiliate_url && (
+  <div className="my-6 rounded-xl border border-orange-500/30 bg-zinc-900/80 p-5">
+    <p className="text-xs font-semibold uppercase tracking-wider text-orange-400">
+      Featured Gear
+    </p>
+    <p className="mt-1 text-sm text-zinc-300">
+      Check current sizing, availability, and pricing for the gear mentioned in this guide.
+    </p>
+    <a
+      href={article.affiliate_url}
+      target="_blank"
+      rel="noopener noreferrer sponsored"
+      className="mt-4 inline-flex items-center rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-black transition hover:bg-orange-400"
+    >
+      Check Price &amp; Sizing →
+    </a>
+  </div>
+)}
+
           <div className="mt-10 pt-6 border-t border-slate-200 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
