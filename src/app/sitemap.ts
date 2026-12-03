@@ -71,7 +71,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return staticRoutes;
   }
 
-  const articleRoutes: MetadataRoute.Sitemap = articles
+const articleRoutes: MetadataRoute.Sitemap = articles
     .map((article) => {
       const slugOrId = article.slug?.trim() || String(article.id ?? "").trim();
       if (!slugOrId) return null;
@@ -86,7 +86,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return {
         url: `${baseUrl}/articles/${encodeURIComponent(slugOrId)}`,
         lastModified,
-        changeFrequency: "weekly",
+        changeFrequency: "weekly" as const,
         priority: 0.9,
       };
     })
