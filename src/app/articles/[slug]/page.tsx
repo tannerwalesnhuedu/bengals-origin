@@ -251,7 +251,7 @@ export default async function ArticlePage({
   const authorName = "Bengals Fan";
 
   const markdownContent = normalizeMarkdownNewlines(article.content ?? "").replace(
-    /([^\n])\s+(#{2,3}\s+)/g,
+    /^##\s+(.+)$/gm,
     "$1\n$2"
   );
   const tocSlugger = createHeadingSlugger();
