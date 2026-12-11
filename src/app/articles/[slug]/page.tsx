@@ -250,12 +250,9 @@ export default async function ArticlePage({
   const formattedReadTime = formatReadTime(article.read_time);
   const authorName = "Bengals Fan";
 
-  const markdownContent = normalizeMarkdownNewlines(article.content ?? "").replace(
-    /^##\s+(.+)$/gm,
-    "$1\n$2"
-  );
+ const markdownContent = normalizeMarkdownNewlines(article.content ?? "");
   const tocSlugger = createHeadingSlugger();
-  const headings = extractHeadings(markdownContent, true, tocSlugger);
+  const headings = extractHeadings(markdownContent, false, tocSlugger);
   const renderHeadingId = createHeadingSlugger();
   const resolvedSlug = article.slug?.trim() || String(article.id);
 
