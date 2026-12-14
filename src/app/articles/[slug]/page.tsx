@@ -259,7 +259,6 @@ export default async function ArticlePage({
   return (
     <div className="relative py-10 px-4">
       {/* Fixed sleek Jump to Section box on wide desktop screens */}
-      {/* Fixed sleek Jump to Section box on wide desktop screens */}
       {headings.length > 0 ? (
         <aside className="hidden lg:block fixed right-4 top-28 z-30 w-48">
           <nav
