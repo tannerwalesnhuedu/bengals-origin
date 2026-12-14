@@ -13,7 +13,7 @@ interface Article {
   content?: string | null;
   category?: string | null;
   read_time?: string | null;
-  image_url?: string | null; // <-- Update if your Supabase column is named cover_image or image
+  image_url?: string | null; // Match your exact Supabase image column name
   created_at: string;
 }
 
@@ -79,7 +79,6 @@ function HomeContent() {
       try {
         const { data, error } = await supabase
           .from('articles')
-          // Added image_url to the select query
           .select('id, slug, title, excerpt, category, read_time, image_url, created_at')
           .order('created_at', { ascending: false });
 
@@ -113,7 +112,6 @@ function HomeContent() {
     );
   }, [articles, activeCategory]);
 
-  // Avoid showing the featured hero article twice in the "All" feed
   const featuredArticle = articles[0];
   const feedArticles = useMemo(() => {
     if (activeCategory === 'All' && featuredArticle) {
@@ -123,8 +121,8 @@ function HomeContent() {
   }, [activeCategory, featuredArticle, filteredArticles]);
 
   return (
-    <main className="max-w-4xl mx-auto py-12 px-4 sm:px-6 space-y-10 bg-[#fdfbf7] min-h-screen text-slate-900">
-      {/* Hero Section */}
+    <main className="max-w-5xl mx-auto py-12 px-4 sm:px-6 space-y-10 bg-[#fdfbf7] min-h-screen text-slate-900">
+      {/* Hero Header */}
       <section className="space-y-6 pt-4">
         <div className="space-y-3">
           <div className="inline-flex items-center gap-2 bg-white border border-slate-200 px-4 py-1.5 rounded-full shadow-sm text-xs font-extrabold text-[#FB4F14] uppercase tracking-wider">
@@ -140,47 +138,46 @@ function HomeContent() {
           </p>
         </div>
 
-        {/* Featured Hero Card (Split Layout with Cover Photo) */}
+        {/* ESPN-Style Lead Story Card (Full Cover Photo on Top + Text Underneath) */}
         {activeCategory === 'All' && featuredArticle && (
           <Link
             href={`/articles/${featuredArticle.slug}`}
             className="block group bg-white border border-slate-200 hover:border-[#FB4F14] transition-all rounded-3xl overflow-hidden shadow-sm hover:shadow-md"
           >
-            <div className="flex flex-col md:flex-row">
-              <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between text-xs mb-3">
-                    <span className="font-bold text-[#FB4F14] bg-orange-500/10 px-3 py-1 rounded-full uppercase tracking-wider">
-                      {featuredArticle.category || 'Bengals Jungle'}
-                    </span>
-                    <span className="text-slate-400">{formatDate(featuredArticle.created_at)}</span>
-                  </div>
+            {featuredArticle.image_url && (
+              <div className="w-full aspect-video max-h-[420px] bg-slate-100 overflow-hidden">
+                <img
+                  src={featuredArticle.image_url}
+                  alt={featuredArticle.title}
+                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                />
+              </div>
+            )}
 
-                  <h2 className="text-2xl sm:text-3xl font-black text-slate-900 group-hover:text-[#FB4F14] transition-colors">
-                    {featuredArticle.title}
-                  </h2>
-
-                  <p className="text-slate-600 text-sm sm:text-base line-clamp-2 leading-relaxed mt-3">
-                    {featuredArticle.excerpt || `${featuredArticle.content?.slice(0, 140) ?? ''}...`}
-                  </p>
-                </div>
-
-                <div className="pt-5">
-                  <span className="inline-block font-extrabold text-xs text-white bg-[#FB4F14] group-hover:bg-orange-600 px-5 py-2.5 rounded-xl transition-all shadow-sm">
-                    Read Full Take →
-                  </span>
-                </div>
+            <div className="p-6 sm:p-8 space-y-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-[#FB4F14] bg-orange-500/10 px-3 py-1 rounded-full uppercase tracking-wider">
+                  {featuredArticle.category || 'Bengals Jungle'}
+                </span>
+                <span className="text-slate-400">{formatDate(featuredArticle.created_at)}</span>
               </div>
 
-              {featuredArticle.image_url && (
-                <div className="md:w-80 shrink-0 bg-slate-100 overflow-hidden">
-                  <img
-                    src={featuredArticle.image_url}
-                    alt={featuredArticle.title}
-                    className="w-full h-56 md:h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-              )}
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 group-hover:text-[#FB4F14] transition-colors">
+                {featuredArticle.title}
+              </h2>
+
+              <p className="text-slate-600 text-sm sm:text-base line-clamp-2 leading-relaxed">
+                {featuredArticle.excerpt || `${featuredArticle.content?.slice(0, 140) ?? ''}...`}
+              </p>
+
+              <div className="pt-2 flex items-center justify-between">
+                <span className="text-xs text-slate-400 font-medium">
+                  {featuredArticle.read_time || '5 min read'}
+                </span>
+                <span className="inline-block font-extrabold text-xs text-white bg-[#FB4F14] group-hover:bg-orange-600 px-5 py-2.5 rounded-xl transition-all shadow-sm">
+                  Read Full Take →
+                </span>
+              </div>
             </div>
           </Link>
         )}
@@ -204,7 +201,7 @@ function HomeContent() {
         ))}
       </div>
 
-      {/* Article Feed Section */}
+      {/* ESPN-Style 2-Column Visual Card Grid */}
       <section
         id="latest-takes"
         ref={feedSectionRef}
@@ -220,15 +217,18 @@ function HomeContent() {
         </div>
 
         {loading ? (
-          <div className="space-y-4">
-            {[0, 1, 2].map((idx) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {[0, 1, 2, 3].map((idx) => (
               <div
                 key={idx}
-                className="bg-white border border-slate-200 p-6 rounded-2xl space-y-3 animate-pulse"
+                className="bg-white border border-slate-200 rounded-2xl overflow-hidden animate-pulse"
               >
-                <div className="h-3 w-24 bg-slate-200 rounded" />
-                <div className="h-5 w-3/4 bg-slate-200 rounded" />
-                <div className="h-4 w-full bg-slate-100 rounded" />
+                <div className="aspect-video bg-slate-200" />
+                <div className="p-5 space-y-3">
+                  <div className="h-3 w-24 bg-slate-200 rounded" />
+                  <div className="h-5 w-3/4 bg-slate-200 rounded" />
+                  <div className="h-4 w-full bg-slate-100 rounded" />
+                </div>
               </div>
             ))}
           </div>
@@ -238,17 +238,36 @@ function HomeContent() {
           </div>
         ) : feedArticles.length === 0 ? (
           <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center space-y-3 shadow-sm">
-            <p className="text-slate-600 text-sm font-medium">No additional posts found in this category yet.</p>
+            <p className="text-slate-600 text-sm font-medium">No posts found in this category yet.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {feedArticles.map((article) => (
               <Link
                 key={article.id || article.slug}
                 href={`/articles/${article.slug}`}
-                className="flex flex-col sm:flex-row items-stretch justify-between gap-5 bg-white border border-slate-200 hover:border-[#FB4F14] p-5 sm:p-6 rounded-2xl transition-all shadow-sm hover:shadow-md group"
+                className="flex flex-col bg-white border border-slate-200 hover:border-[#FB4F14] rounded-2xl overflow-hidden transition-all shadow-sm hover:shadow-md group"
               >
-                <div className="flex-1 flex flex-col justify-between">
+                {/* Full-Width Top Cover Photo */}
+                {article.image_url ? (
+                  <div className="w-full aspect-video bg-slate-100 overflow-hidden">
+                    <img
+                      src={article.image_url}
+                      alt={article.title}
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                ) : (
+                  /* Clean branded fallback if an older post doesn't have an image yet */
+                  <div className="w-full aspect-video bg-gradient-to-br from-slate-900 via-slate-800 to-[#FB4F14]/90 flex items-end p-5">
+                    <span className="text-xs font-black uppercase tracking-widest text-white/80">
+                      Havoc Shift • {article.category || 'NFL Coverage'}
+                    </span>
+                  </div>
+                )}
+
+                {/* Clean Text Underneath */}
+                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-[#FB4F14] uppercase tracking-wider">
@@ -256,32 +275,23 @@ function HomeContent() {
                       </span>
                       <span className="text-slate-400">{formatDate(article.created_at)}</span>
                     </div>
-                    <h4 className="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-[#FB4F14] transition-colors mt-2">
+
+                    <h4 className="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-[#FB4F14] transition-colors mt-2 line-clamp-2">
                       {article.title}
                     </h4>
-                    <p className="text-slate-600 text-sm line-clamp-2 leading-relaxed mt-1.5">
+
+                    <p className="text-slate-600 text-sm line-clamp-2 leading-relaxed mt-2">
                       {article.excerpt || article.content}
                     </p>
                   </div>
 
-                  <div className="pt-4 flex items-center justify-between">
+                  <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
                     <span className="text-xs text-slate-400">{article.read_time || '4 min read'}</span>
                     <span className="text-xs font-bold text-[#FB4F14] group-hover:translate-x-1 transition-transform">
                       Read Take →
                     </span>
                   </div>
                 </div>
-
-                {/* Clean Right-Side Thumbnail */}
-                {article.image_url && (
-                  <div className="w-full sm:w-48 h-44 sm:h-auto rounded-xl overflow-hidden bg-slate-100 shrink-0">
-                    <img
-                      src={article.image_url}
-                      alt={article.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
-                )}
               </Link>
             ))}
           </div>
