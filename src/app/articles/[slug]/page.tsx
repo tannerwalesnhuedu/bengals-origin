@@ -365,6 +365,19 @@ export default async function ArticlePage({
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
+              a: ({ href, children }) => {
+  const isExternal = href?.startsWith("http");
+  return (
+    <a
+      href={href}
+      target={isExternal ? "_blank" : undefined}
+      rel={isExternal ? "noopener noreferrer sponsored" : undefined}
+      className="font-semibold text-blue-600 underline decoration-blue-600/40 underline-offset-2 transition-colors hover:text-blue-800 hover:decoration-blue-800"
+    >
+      {children}
+    </a>
+  );
+},            
               h2: ({ children }) => {
                 const id = renderHeadingId(getNodeText(children));
                 return (
