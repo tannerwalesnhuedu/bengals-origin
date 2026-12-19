@@ -12,7 +12,7 @@ export default function AboutPage() {
         </div>
 
         <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-slate-900 leading-tight">
-          Unfiltered Fan Perspectives. Cincinnati Roots.
+          Unfiltered Fan Perspectives. Sunday-Wide NFL Reactions. 
         </h1>
 
         <p className="text-slate-600 text-base sm:text-lg max-w-2xl leading-relaxed">
