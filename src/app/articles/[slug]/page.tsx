@@ -248,7 +248,7 @@ export default async function ArticlePage({
   const relatedArticles = await getRelatedArticles(article, 3);
   const formattedDate = formatArticleDate(article.date ?? article.created_at);
   const formattedReadTime = formatReadTime(article.read_time);
-  const authorName = "Bengals Fan";
+  const authorName = "Tanner Wales"; // Hardcoded author name for now
 
  const markdownContent = normalizeMarkdownNewlines(article.content ?? "");
   const tocSlugger = createHeadingSlugger();
