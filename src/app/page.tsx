@@ -131,7 +131,7 @@ function HomeContent() {
           </div>
 
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-slate-900 leading-tight">
-            Cincinnati Roots. Sunday-Wide NFL Reactions.
+            Sunday-Wide NFL Reactions & Fan Gear Guides. 
           </h1>
           <p className="text-slate-600 text-base sm:text-lg max-w-2xl leading-relaxed">
             Your go-to spot for honest Bengals breakdowns, massive league-wide storylines, game reactions, and real football passion.
