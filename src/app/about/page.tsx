@@ -29,7 +29,7 @@ export default function AboutPage() {
             Football is better when the conversation is real. Havoc Shift started with a simple goal: to cut through the generic sports noise and deliver unfiltered, passionate football coverage straight from the fan perspective.
           </p>
           <p className="text-slate-600 leading-relaxed">
-            Rooted in Cincinnati and locked into the pulse of the entire league, we break down everything from Sunday-wide NFL reactions and AFC North rivalry clashes to roster moves, draft strategy, and the best gear to survive a freezing December game at Paycor Stadium.
+            Locked into the pulse of the entire league, we break down everything from Sunday-wide NFL reactions and AFC North rivalry clashes to roster moves, draft strategy, and the best gear to survive a freezing December game at Paycor Stadium.
           </p>
         </div>
 
